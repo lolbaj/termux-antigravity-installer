@@ -1,48 +1,26 @@
-<div align="center">
-  <h1>🚀 Termux Antigravity CLI Installer</h1>
-  <p><strong>A one-command installation script for Antigravity CLI on Android/Termux, complete with persistent login support!</strong></p>
-</div>
+# termux-antigravity-installer
 
-<hr>
+A simple, one-step installer for the Antigravity CLI on Termux.
 
-## ⚠️ The Problem with Native Termux
+This script solves the annoying "persistent login" bug on Termux. The official Linux ARM64 binary uses `go-keyring`, which expects a D-Bus Secret Service and `/etc/machine-id` to exist. Since Android doesn't have `/etc/machine-id`, D-Bus authentication fails silently, the token is dropped, and you end up having to sign in every single time you open the CLI.
 
-The official Linux ARM64 binary for the Antigravity CLI relies heavily on the `go-keyring` library, which requires a D-Bus Secret Service to securely store the OAuth token. However, `go-keyring` routinely fails to authenticate to D-Bus on Termux natively. Why? Because it attempts to read `/etc/machine-id` (a Linux file that simply doesn't exist on Android). 
+This installer sets up the dependencies, pulls the patched binary, and drops a custom `proot` wrapper that binds a synthetic `/etc/machine-id` for D-Bus to read. 
 
-As a result, it silently falls back to stub storage, **forcing users to sign in every single time they start `agy`**.
+## Install
 
-## ✨ The Solution
-
-This script automatically installs the CLI and creates a powerful wrapper around it. The wrapper automatically manages the lifecycle of `dbus-daemon` and `gnome-keyring-daemon`, and utilizes **`proot`** to bind a synthetic `/etc/machine-id` file so that D-Bus authentication successfully completes. 
-
-Now, `gnome-keyring` works perfectly, and your sessions stay persistent!
-
----
-
-## 📦 One-Step Installation
-
-Simply run the following command inside Termux:
+Run this in your Termux:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/lolbaj/termux-antigravity-installer/main/install.sh | bash
 ```
 
-> **Note:** The script will automatically download the patched `agy.va39` binary, install necessary repositories (`glibc-repo`, `x11-repo`), and set up the background environment. 
+Once it's done, just run `agy` to start. Your login will actually stick this time.
 
-### ▶️ Usage
-Once installed, simply start the CLI from anywhere:
-```bash
-agy
-```
+## Credits
 
----
+This borrows heavily from the Termux community's previous work:
+* **[@wallentx](https://github.com/wallentx)** - Automating the binary patching via GitHub Actions.
+* **[@Brajesh2022](https://github.com/Brajesh2022)** - The original manual python patch script and basic execution wrapper gist.
+* **[@hjotha](https://github.com/hjotha)** - Discovering the original `TCMalloc` 39-bit virtual address space limit and how to patch it.
 
-## 🏆 Credits & Acknowledgements
-
-A massive thank you to the open source community who paved the way for this script:
-
-* **[@wallentx](https://github.com/wallentx)** — For creating `antigravity-cli-termux` and providing the automated GitHub Actions that distribute the pre-patched `.va39` binaries.
-* **[@Brajesh2022](https://github.com/Brajesh2022)** — For the manual python patch script and the original execution wrapper gist.
-* **[@hjotha](https://github.com/hjotha)** — For discovering the original binary patching strategy to bypass the `TCMalloc` 39-bit virtual address space limit.
-
-*This tool extends their foundation by utilizing `proot` to emulate `/etc/machine-id` specifically for background authentication.*
+This wrapper just builds on top of their work by using `proot` to emulate `/etc/machine-id` so the background DBus authentication succeeds.
