@@ -11,7 +11,7 @@ This script installs the CLI and creates a `proot` wrapper that binds a syntheti
 Simply run the following command in Termux:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/lolbaj/antigravity-termux-fix/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/lolbaj/termux-antigravity-installer/main/install.sh | bash
 ```
 
 ## Credits
